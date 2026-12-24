@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enter Marks</title>
+  <link rel="stylesheet" href="MarksStyle.css">
+</head>
+<body>
+
+  <nav>
+    <h3>Smart Tracker</h3>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="marks.html" class="active">Enter Marks</a>
+    <a href="goal.html">CGPA Goal &amp; Plan</a>
+    <a href="skills.html">Industry Skills</a>
+    <a href="#">Other</a>
+  </nav>
+
+  <main>
+    <h1>Enter Marks</h1>
+    <div class="box gap">
+      <input id="subject" placeholder="Subject">
+      <input id="marks" type="number" min="0" max="100" placeholder="Marks">
+      <input id="credits" type="number" min="1" placeholder="Credits">
+      <button onclick="save()">Save marks</button>
+    </div>
+    <div class="box">
+      <table>
+        <thead><tr><th>Subject</th><th>Marks</th><th>Credits</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    function save() {
+      const ids = ["subject", "marks", "credits"];
+      const v = ids.map(id => document.getElementById(id).value.trim());
+      if (!v[0] || v[1] === "" || v[1] < 0 || v[1] > 100 || v[2] < 1) {
+        alert("Fill all boxes. Marks must be 0 to 100 and credits at least 1.");
+        return;
+      }
+      const row = document.getElementById("list").insertRow();
+      v.forEach(x => row.insertCell().textContent = x);
+      ids.forEach(id => document.getElementById(id).value = "");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="DashboardStyle.css">
+</head>
+<body>
+
+<nav>
+     <h3>Smart Tracker</h3>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="goals.html">CGPA Goal &amp; Plan</a>
+    <a href="marks.html">Enter Marks</a>
+    <a href="skills.html">Industry Skills</a>
+</nav>
+
+  <main>
+    <h1>Dashboard</h1>
+
+    <div class="cards">
+      <div class="box">
+        <b>Current CGPA</b>
+        <p>7.2</p>
+      </div>
+      <div class="box">
+        <b>Strong subject</b>
+        <p>Python</p>
+      </div>
+      <div class="box">
+        <b>Weak subject</b>
+        <p>DBMS</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <b>Subject performance</b>
+
+
+      <p>
+        <input id="subject" placeholder="Subject">
+        <input id="marks" type="number" min="0" max="100" placeholder="Marks">
+        <button onclick="addSubject()">Add</button>
+      </p>
+      <div id="list"></div>
+    </div>
+  </main>
+
+  <script>
+    function addSubject() {
+      const name = document.getElementById("subject").value.trim();
+      const text = document.getElementById("marks").value;
+      const marks = Number(text);
+
+      if (!name || text === "" || marks < 0 || marks > 100) {
+        alert("Enter a subject and marks from 0 to 100");
+        return;
+      }
+
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span></span><progress max="100" value="${marks}"></progress><span>${marks}%</span>`;
+      row.firstChild.textContent = name;
+      row.querySelector("progress").className = marks > 75 ? "strong" : marks < 60 ? "weak" : "";
+      document.getElementById("list").appendChild(row);
+    }
+  </script>
+
+</body>
+</html>

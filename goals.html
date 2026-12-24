@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGPA Goal &amp; Plan</title>
+  <link rel="stylesheet" href="GoalsStyle.css">
+</head>
+<body>
+
+  <nav>
+    <h3>Smart Tracker</h3>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="marks.html">Enter Marks</a>
+    <a href="goals.html" class="active">CGPA Goal &amp; Plan</a>
+    <a href="skills.html">Industry Skills</a>
+    <a href="#">Other</a>
+  </nav>
+
+  <main>
+    <h1>CGPA Goal &amp; Plan</h1>
+    <div class="box gap">
+      <p><input id="current" type="number" step="0.01" placeholder="Current CGPA"></p>
+      <p><input id="done" type="number" placeholder="Completed credits"></p>
+      <p><input id="total" type="number" placeholder="Total credits"></p>
+      <p><input id="target" type="number" step="0.01" placeholder="Desired CGPA"></p>
+      <button onclick="calculate()">Calculate</button>
+      <p id="result"></p>
+    </div>
+    <div class="box">
+      <b>Sample study plan</b>
+      <table>
+        <tr><th>Subject</th><th>Hours per week</th><th>Focus</th></tr>
+        <tr><td>DBMS</td><td>6</td><td>SQL joins</td></tr>
+        <tr><td>OS</td><td>4</td><td>Scheduling</td></tr>
+        <tr><td>Maths</td><td>3</td><td>Practice problems</td></tr>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    function calculate() {
+      const ids = ["current", "done", "total", "target"];
+      const out = document.getElementById("result");
+      const text = ids.map(id => document.getElementById(id).value);
+      const [current, done, total, target] = text.map(Number);
+      if (text.includes("") || current < 0 || current > 10 || target < 0 || target > 10 || done < 0 || total <= done) {
+        out.textContent = "Fill all boxes. CGPA is 0 to 10, and total credits must be more than completed.";
+        return;
+      }
+      const need = (target * total - current * done) / (total - done);
+      if (need > 10) out.textContent = "This target is not achievable in the remaining credits.";
+      else if (need <= 0) out.textContent = "Your completed credits already secure this target on paper.";
+      else out.textContent = "You need an average SGPA of " + need.toFixed(2);
+    }
+  </script>
+</body>
+</html>

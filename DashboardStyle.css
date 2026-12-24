@@ -1,0 +1,94 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #172033;
+}
+
+/* Left menu */
+nav {
+  width: 200px;
+  padding: 20px 14px;
+  background: #172033;
+  color: white;
+}
+
+nav a {
+  display: block;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+nav a.active, nav a:hover { background: #2f5bd8; }
+
+/* Page content */
+main {
+  flex: 1;
+  padding: 30px;
+}
+
+.cards {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.box {
+  flex: 1;
+  background: white;
+  border: 1px solid #d9dee8;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.box p {
+  font-size: 26px;
+  margin: 12px 0 0;
+}
+
+/* Performance bars */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.row span:first-child { width: 70px; }
+
+progress {
+  flex: 1;
+  height: 18px;
+  accent-color: #2f5bd8;
+}
+
+progress.strong { accent-color: #1f7a4d; }
+progress.weak { accent-color: #c2410c; }
+
+/* Small screens */
+@media (max-width: 600px) {
+  body, .cards { flex-direction: column; }
+  nav { width: 100%; }
+  main { padding: 16px; }
+}
+
+/* Input boxes and button */
+input, button {
+  padding: 10px;
+  margin: 0 6px 6px 0;
+  border: 1px solid #c5ccda;
+  border-radius: 8px;
+}
+
+button {
+  background: #2f5bd8;
+  color: white;
+  cursor: pointer;
+}
