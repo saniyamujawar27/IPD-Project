@@ -12,7 +12,7 @@
     <h3>Smart Tracker</h3>
     <a href="dashboard.html">Dashboard</a>
     <a href="marks.html">Enter Marks</a>
-    <a href="goal.html">CGPA Goal &amp; Plan</a>
+    <a href="goals.html">CGPA Goal &amp; Plan</a>
     <a href="skills.html" class="active">Industry Skills</a>
     <a href="#">Other</a>
   </nav>
@@ -22,7 +22,7 @@
     <div class="box gap">
       <b>Select job goal</b>
       <p>
-        <select id="role" onchange="show()">
+        <select id="role" onchange="saveRole()">
           <option>Data Analyst</option>
           <option>Web Developer</option>
           <option>Software Tester</option>
@@ -37,22 +37,92 @@
       </table>
     </div>
   </main>
+<script>
+const roles = {
+    "Data Analyst": [
+        ["SQL", "DBMS"],
+        ["Python", "Python"],
+        ["Statistics", "Maths"]
+    ],
 
-  <script>
-    const roles = {
-      "Data Analyst": [["SQL", "DBMS"], ["Python", "Python"], ["Statistics", "Maths"]],
-      "Web Developer": [["HTML and CSS", "Web Technology"], ["JavaScript", "Web Technology"], ["SQL", "DBMS"]],
-      "Software Tester": [["Test cases", "Software Engineering"], ["SQL", "DBMS"], ["Programming", "C++ or Java"]]
-    };
-    function show() {
-      const list = document.getElementById("list");
-      list.innerHTML = "";
-      roles[document.getElementById("role").value].forEach(item => {
+    "Web Developer": [
+        ["HTML and CSS", "Web Technology"],
+        ["JavaScript", "Web Technology"],
+        ["SQL", "DBMS"]
+    ],
+
+    "Software Tester": [
+        ["Test cases", "Software Engineering"],
+        ["SQL", "DBMS"],
+        ["Programming", "C++ or Java"]
+    ]
+};
+
+// Display skills according to selected role
+function show() {
+    const list = document.getElementById("list");
+    const selectedRole = document.getElementById("role").value;
+
+    list.innerHTML = "";
+
+    roles[selectedRole].forEach(item => {
         const row = list.insertRow();
-        item.forEach(x => row.insertCell().textContent = x);
-      });
-    }
+
+        item.forEach(value => {
+            row.insertCell().textContent = value;
+        });
+    });
+}
+
+// Save selected role in MySQL
+async function saveRole() {
+    const role = document.getElementById("role").value;
+
     show();
-  </script>
+
+    try {
+        const response = await fetch("http://localhost:3000/add-skill", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ role: role })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message);
+            return;
+        }
+
+        alert("Job role saved successfully!");
+
+    } catch (error) {
+        alert("Unable to connect to the server.");
+        console.error(error);
+    }
+}
+
+// Load previously saved role
+async function loadRole() {
+    try {
+        const response = await fetch("http://localhost:3000/get-skill");
+        const data = await response.json();
+
+        if (data && roles[data.role]) {
+            document.getElementById("role").value = data.role;
+        }
+
+        show();
+
+    } catch (error) {
+        console.error("Error loading job role:", error);
+        show();
+    }
+}
+
+window.onload = loadRole;
+</script>
 </body>
 </html>

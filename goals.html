@@ -28,31 +28,198 @@
       <p id="result"></p>
     </div>
     <div class="box">
-      <b>Sample study plan</b>
-      <table>
-        <tr><th>Subject</th><th>Hours per week</th><th>Focus</th></tr>
-        <tr><td>DBMS</td><td>6</td><td>SQL joins</td></tr>
-        <tr><td>OS</td><td>4</td><td>Scheduling</td></tr>
-        <tr><td>Maths</td><td>3</td><td>Practice problems</td></tr>
-      </table>
+    <b>My Study Plan</b>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Subject</th>
+                <th>Daily Time</th>
+                <th>Priority</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody id="studyPlanList"></tbody>
+    </table>
     </div>
   </main>
 
   <script>
-    function calculate() {
-      const ids = ["current", "done", "total", "target"];
-      const out = document.getElementById("result");
-      const text = ids.map(id => document.getElementById(id).value);
-      const [current, done, total, target] = text.map(Number);
-      if (text.includes("") || current < 0 || current > 10 || target < 0 || target > 10 || done < 0 || total <= done) {
-        out.textContent = "Fill all boxes. CGPA is 0 to 10, and total credits must be more than completed.";
+async function calculate() {
+    const current = Number(document.getElementById("current").value);
+    const done = Number(document.getElementById("done").value);
+    const total = Number(document.getElementById("total").value);
+    const target = Number(document.getElementById("target").value);
+
+    const fields = ["current", "done", "total", "target"];
+    const out = document.getElementById("result");
+
+    if (
+        fields.some(id => document.getElementById(id).value === "") ||
+        ![current, done, total, target].every(Number.isFinite) ||
+        current < 0 || current > 10 ||
+        target < 0 || target > 10 ||
+        done < 0 || total <= done
+    ) {
+        out.textContent = "Fill all boxes correctly. CGPA must be 0 to 10, and total credits must exceed completed credits.";
         return;
-      }
-      const need = (target * total - current * done) / (total - done);
-      if (need > 10) out.textContent = "This target is not achievable in the remaining credits.";
-      else if (need <= 0) out.textContent = "Your completed credits already secure this target on paper.";
-      else out.textContent = "You need an average SGPA of " + need.toFixed(2);
     }
-  </script>
+
+    const need = (target * total - current * done) / (total - done);
+
+    if (need > 10) {
+        out.textContent = "This target is not achievable in the remaining credits.";
+    } else if (need <= 0) {
+        out.textContent = "Your completed credits already secure this target on paper.";
+    } else {
+        out.textContent = "You need an average SGPA of " + need.toFixed(2);
+    }
+
+    // Save goal in MySQL
+    try {
+        const response = await fetch("http://localhost:3000/add-goal", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                current_cgpa: current,
+                completed_credits: done,
+                total_credits: total,
+                target_cgpa: target
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message);
+            return;
+        }
+
+        alert("CGPA goal saved successfully!");
+
+    } catch (error) {
+        alert("Unable to connect to the server.");
+        console.error(error);
+    }
+}
+
+
+// Load previously saved goal
+async function loadGoal() {
+    try {
+        const response = await fetch("http://localhost:3000/get-goal");
+        const data = await response.json();
+
+        if (data) {
+            document.getElementById("current").value = data.current_cgpa;
+            document.getElementById("done").value = data.completed_credits;
+            document.getElementById("total").value = data.total_credits;
+            document.getElementById("target").value = data.target_cgpa;
+        }
+
+    } catch (error) {
+        console.error("Error loading CGPA goal:", error);
+    }
+}
+async function loadStudyPlan() {
+
+    try {
+        const response = await fetch("http://localhost:3000/get-marks");
+        const marks = await response.json();
+
+        const list = document.getElementById("studyPlanList");
+        list.innerHTML = "";
+
+        marks.forEach(item => {
+
+            const score = Number(item.marks);
+
+            let priority;
+            let dailyTime;
+
+            if (score <= 24) {
+                priority = "High";
+                dailyTime = "1 hr";
+            }
+            else if (score <= 37) {
+                priority = "Medium";
+                dailyTime = "45 min";
+            }
+            else {
+                priority = "Low";
+                dailyTime = "30 min";
+            }
+
+            const row = list.insertRow();
+
+            row.insertCell().textContent = item.subject;
+            row.insertCell().textContent = dailyTime;
+            row.insertCell().textContent = priority;
+
+            const statusCell = row.insertCell();
+
+            const dropdown = document.createElement("select");
+
+            ["Pending", "In Progress", "Completed"].forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                dropdown.appendChild(option);
+            });
+
+            dropdown.value = item.study_status || "Pending";
+
+            dropdown.onchange = () => {
+                updateStudyStatus(item.id, dropdown.value);
+            };
+
+            statusCell.appendChild(dropdown);
+
+        });
+
+    } catch (error) {
+        console.error("Study plan error:", error);
+    }
+}
+async function updateStudyStatus(id, status) {
+
+    try {
+
+        const response = await fetch(
+            `http://localhost:3000/update-study-status/${id}`,
+            {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    study_status: status
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message);
+            return;
+        }
+
+        alert("Study status updated successfully!");
+
+    } catch (error) {
+        alert("Unable to update study status.");
+        console.error(error);
+    }
+}
+
+window.onload = function() {
+    loadGoal();
+    loadStudyPlan();
+};
+</script>
 </body>
 </html>

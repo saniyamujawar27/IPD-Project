@@ -1,71 +1,194 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard</title>
-  <link rel="stylesheet" href="DashboardStyle.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="DashboardStyle.css">
 </head>
 <body>
 
 <nav>
-     <h3>Smart Tracker</h3>
+    <h3>Smart Tracker</h3>
     <a href="dashboard.html">Dashboard</a>
     <a href="goals.html">CGPA Goal &amp; Plan</a>
     <a href="marks.html">Enter Marks</a>
     <a href="skills.html">Industry Skills</a>
 </nav>
 
-  <main>
+<main>
     <h1>Dashboard</h1>
 
     <div class="cards">
-      <div class="box">
-        <b>Current CGPA</b>
-        <p>7.2</p>
-      </div>
-      <div class="box">
-        <b>Strong subject</b>
-        <p>Python</p>
-      </div>
-      <div class="box">
-        <b>Weak subject</b>
-        <p>DBMS</p>
-      </div>
+
+        <div class="box">
+            <b>Current CGPA</b>
+            <p id="currentCGPA">Loading...</p>
+        </div>
+
+        <div class="box">
+            <b>Target CGPA</b>
+            <p id="targetCGPA">Loading...</p>
+        </div>
+
+        <div class="box">
+            <b>Selected Industry Role</b>
+            <p id="industryRole">Loading...</p>
+        </div>
+
+        <div class="box">
+            <b>Total Subjects</b>
+            <p id="totalSubjects">Loading...</p>
+        </div>
+
+        <div class="box">
+            <b>Strong Subject</b>
+            <p id="strongSubject">Loading...</p>
+        </div>
+
+        <div class="box">
+            <b>Weak Subject</b>
+            <p id="weakSubject">Loading...</p>
+        </div>
+
+        <div class="box">
+            <b>Average Marks</b>
+            <p id="averageMarks">Loading...</p>
+        </div>
+
     </div>
 
     <div class="box">
-      <b>Subject performance</b>
-
-
-      <p>
-        <input id="subject" placeholder="Subject">
-        <input id="marks" type="number" min="0" max="100" placeholder="Marks">
-        <button onclick="addSubject()">Add</button>
-      </p>
-      <div id="list"></div>
+        <h3>Subject Performance</h3>
+        <div id="list">Loading subjects...</div>
     </div>
-  </main>
 
-  <script>
-    function addSubject() {
-      const name = document.getElementById("subject").value.trim();
-      const text = document.getElementById("marks").value;
-      const marks = Number(text);
+</main>
 
-      if (!name || text === "" || marks < 0 || marks > 100) {
-        alert("Enter a subject and marks from 0 to 100");
-        return;
-      }
+<script>
 
-      const row = document.createElement("div");
-      row.className = "row";
-      row.innerHTML = `<span></span><progress max="100" value="${marks}"></progress><span>${marks}%</span>`;
-      row.firstChild.textContent = name;
-      row.querySelector("progress").className = marks > 75 ? "strong" : marks < 60 ? "weak" : "";
-      document.getElementById("list").appendChild(row);
+async function loadDashboard() {
+
+    try {
+
+        // Get marks
+        const marksResponse = await fetch("http://localhost:3000/get-marks");
+        const marks = await marksResponse.json();
+
+        // Get CGPA goal
+        const goalResponse = await fetch("http://localhost:3000/get-goal");
+        const goal = await goalResponse.json();
+
+        // Get industry role
+        const skillResponse = await fetch("http://localhost:3000/get-skill");
+        const skill = await skillResponse.json();
+
+
+        // Display CGPA
+        document.getElementById("currentCGPA").textContent =
+            goal ? goal.current_cgpa : "Not added";
+
+        document.getElementById("targetCGPA").textContent =
+            goal ? goal.target_cgpa : "Not added";
+
+
+        // Display selected role
+        document.getElementById("industryRole").textContent =
+            skill ? skill.role : "Not selected";
+
+
+        // Display subject details
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        if (marks.length === 0) {
+
+            list.textContent = "No subjects added yet.";
+
+            document.getElementById("totalSubjects").textContent = "0";
+            document.getElementById("strongSubject").textContent = "Not available";
+            document.getElementById("weakSubject").textContent = "Not available";
+            document.getElementById("averageMarks").textContent = "Not available";
+
+            return;
+        }
+
+
+        // Calculate total and average marks
+        let total = 0;
+
+        marks.forEach(item => {
+            total += Number(item.marks);
+        });
+
+        const average = total / marks.length;
+
+
+        // Find strong and weak subjects
+        const sortedMarks = [...marks].sort(
+            (a, b) => Number(b.marks) - Number(a.marks)
+        );
+
+        const strong = sortedMarks[0];
+        const weak = sortedMarks[sortedMarks.length - 1];
+
+
+        // Display dashboard values
+        document.getElementById("totalSubjects").textContent = marks.length;
+
+        document.getElementById("strongSubject").textContent =
+            strong.subject + " (" + strong.marks + "%)";
+
+        document.getElementById("weakSubject").textContent =
+            weak.subject + " (" + weak.marks + "%)";
+
+        document.getElementById("averageMarks").textContent =
+            average.toFixed(2) + "%";
+
+
+        // Display subject performance
+        marks.forEach(item => {
+
+            const row = document.createElement("div");
+            row.className = "row";
+
+            const name = document.createElement("span");
+            name.textContent = item.subject;
+
+            const progress = document.createElement("progress");
+            progress.max = 50;
+            progress.value = Number(item.marks);
+
+            progress.className =
+                item.marks > 38 ? "strong" :
+                item.marks < 20 ? "weak" : "";
+
+            const percentage = document.createElement("span");
+            percentage.textContent =
+            ((Number(item.marks) / 50) * 100).toFixed(2) + "%";
+
+            row.appendChild(name);
+            row.appendChild(progress);
+            row.appendChild(percentage);
+
+            list.appendChild(row);
+
+        });
+
+    } catch (error) {
+
+        console.error("Dashboard error:", error);
+
+        document.getElementById("list").textContent =
+            "Unable to load dashboard. Check whether the server is running.";
+
     }
-  </script>
+
+}
+
+window.onload = loadDashboard;
+
+</script>
 
 </body>
 </html>
