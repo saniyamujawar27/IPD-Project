@@ -72,15 +72,15 @@ async function loadDashboard() {
     try {
 
         // Get marks
-        const marksResponse = await fetch("http://localhost:3000/get-marks");
+        const marksResponse = await fetch("https://ipd-tracker-api-2026.onrender.com/get-marks");
         const marks = await marksResponse.json();
 
         // Get CGPA goal
-        const goalResponse = await fetch("http://localhost:3000/get-goal");
+        const goalResponse = await fetch("https://ipd-tracker-api-2026.onrender.com/get-goal");
         const goal = await goalResponse.json();
 
         // Get industry role
-        const skillResponse = await fetch("http://localhost:3000/get-skill");
+        const skillResponse = await fetch("https://ipd-tracker-api-2026.onrender.com/get-skill");
         const skill = await skillResponse.json();
 
 

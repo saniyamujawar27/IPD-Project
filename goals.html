@@ -78,7 +78,7 @@ async function calculate() {
 
     // Save goal in MySQL
     try {
-        const response = await fetch("http://localhost:3000/add-goal", {
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/add-goal", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -110,7 +110,7 @@ async function calculate() {
 // Load previously saved goal
 async function loadGoal() {
     try {
-        const response = await fetch("http://localhost:3000/get-goal");
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/get-goal");
         const data = await response.json();
 
         if (data) {
@@ -127,7 +127,7 @@ async function loadGoal() {
 async function loadStudyPlan() {
 
     try {
-        const response = await fetch("http://localhost:3000/get-marks");
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/get-marks");
         const marks = await response.json();
 
         const list = document.getElementById("studyPlanList");
@@ -189,7 +189,7 @@ async function updateStudyStatus(id, status) {
     try {
 
         const response = await fetch(
-            `http://localhost:3000/update-study-status/${id}`,
+            `https://ipd-tracker-api-2026.onrender.com/update-study-status/${id}`,
             {
                 method: "PUT",
                 headers: {

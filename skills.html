@@ -81,7 +81,7 @@ async function saveRole() {
     show();
 
     try {
-        const response = await fetch("http://localhost:3000/add-skill", {
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/add-skill", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -107,7 +107,7 @@ async function saveRole() {
 // Load previously saved role
 async function loadRole() {
     try {
-        const response = await fetch("http://localhost:3000/get-skill");
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/get-skill");
         const data = await response.json();
 
         if (data && roles[data.role]) {

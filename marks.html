@@ -68,7 +68,7 @@ async function save() {
 
     try {
 
-        const response = await fetch("http://localhost:3000/add-marks", {
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/add-marks", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -107,7 +107,7 @@ async function loadMarks() {
 
     try {
 
-        const response = await fetch("http://localhost:3000/get-marks");
+        const response = await fetch("https://ipd-tracker-api-2026.onrender.com/get-marks");
         const data = await response.json();
 
         if (!response.ok) {
@@ -154,7 +154,7 @@ async function deleteMarks(id) {
     try {
 
         const response = await fetch(
-            `http://localhost:3000/delete-marks/${id}`,
+            `https://ipd-tracker-api-2026.onrender.com/delete-marks/${id}`,
             {
                 method: "DELETE"
             }
