@@ -4,7 +4,7 @@ const db = mysql.createPool({
     host: 'gateway01.ap-southeast-1.prod.aws.tidbcloud.com',
     port: 4000,
     user: '2rApyBYYoGLnVSS.root',
-    password: process.env.fgl9ORZHy3zdisAj,
+    password: process.env.DB_PASSWORD,
     database: 'ipd_database',
     ssl: {
         minVersion: 'TLSv1.2',
